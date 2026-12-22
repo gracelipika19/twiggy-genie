@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.models.tables import User
-from app.schemas.auth import Login, ProfileFields, ProfileUpdate, Signup, Token
+from app.schemas.auth import EvalProfile, Login, ProfileFields, ProfileUpdate, Signup, Token
 
 CENTROIDS = {
     "Bengaluru": (12.9716, 77.5946),
@@ -90,6 +90,17 @@ def login(db: Session, data: Login) -> Token:
     except VerificationError:
         raise Unauthorized from None
     return issue_token(user)
+
+
+def create_eval_user(db: Session, data: EvalProfile) -> Token:
+    profile = ProfileFields(city=data.city, diet=data.diet, allergens=data.allergens,
+                            default_budget=data.budget)
+    user = new_user(profile)
+    db.add(user)
+    db.flush()
+    token = issue_token(user, timedelta(days=14))
+    db.commit()
+    return token
 
 
 def update_profile(db: Session, user: User, patch: ProfileUpdate) -> User:

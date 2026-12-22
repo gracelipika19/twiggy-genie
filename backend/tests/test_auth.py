@@ -51,3 +51,16 @@ def test_signup_login_profile(db, request_api):
     assert request_api("GET", "/profile", token="invalid").status_code == 401
     credentials["password"] = secrets.token_urlsafe(16)
     assert request_api("POST", "/auth/login", credentials).status_code == 401
+
+
+def test_eval_contract(request_api):
+    data = {"city": "Bengaluru", "diet": "eggetarian", "allergens": ["egg"], "budget": 500}
+    response = request_api("POST", "/eval/token", data)
+    assert response.status_code == 200
+    assert list(response.json()) == ["token"]
+    profile = request_api("GET", "/profile", token=response.json()["token"]).json()
+    assert profile["default_budget"] == 500
+    assert profile["allergens"] == ["egg"]
+    assert profile["diet"] == "eggetarian"
+    assert profile["lat"] == 12.9716
+    assert profile["email"] is None

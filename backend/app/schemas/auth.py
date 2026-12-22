@@ -64,3 +64,10 @@ class Profile(ProfileFields):
 
 class Token(BaseModel):
     token: str
+
+
+class EvalProfile(Input):
+    diet: Diet
+    allergens: list[Allergen] = Field(default_factory=list)
+    city: City
+    budget: int | None = Field(None, gt=0, le=2147483647)

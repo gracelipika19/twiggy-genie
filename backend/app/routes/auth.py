@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_session
 from app.models.tables import User
-from app.schemas.auth import Login, Profile, ProfileUpdate, Signup, Token
+from app.schemas.auth import EvalProfile, Login, Profile, ProfileUpdate, Signup, Token
 from app.services import auth
 
 router = APIRouter(prefix="/api")
@@ -29,6 +29,11 @@ def signup(db: Database, data: Signup) -> Token:
 @router.post("/auth/login")
 def login(db: Database, data: Login) -> Token:
     return auth.login(db, data)
+
+
+@router.post("/eval/token")
+def eval_token(db: Database, data: EvalProfile) -> Token:
+    return auth.create_eval_user(db, data)
 
 
 @router.get("/profile", response_model=Profile)
