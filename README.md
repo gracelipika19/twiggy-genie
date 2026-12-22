@@ -1,6 +1,15 @@
 # Twiggy Genie
 
-Phase 0 provides a FastAPI liveness endpoint. Public backend URL pending verification.
+The Phase 0 FastAPI backend is live on Render.
+
+| Resource | URL |
+| --- | --- |
+| Backend base URL | https://twiggy-genie-4mck.onrender.com |
+| Health check | https://twiggy-genie-4mck.onrender.com/health |
+| Swagger UI | https://twiggy-genie-4mck.onrender.com/docs |
+
+`GET /health` returns `{"status":"ok"}` when the service is running.
+
 The eval token endpoint is scheduled for Phase 1, MCP for Phase 4, the web app for Phase 5 and the evaluation runner and results for Phase 6.
 
 ## Local setup (PowerShell)
