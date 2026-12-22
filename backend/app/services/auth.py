@@ -40,6 +40,7 @@ def signing_key() -> str:
 def issue_token(user: User, lifetime: timedelta = timedelta(hours=24)) -> Token:
     now = datetime.now(timezone.utc)
     claims = {"sub": user.id, "iat": now, "exp": now + lifetime, "iss": "twiggy-genie"}
+    claims["kind"] = "eval" if user.password_hash is None else "user"
     return Token(token=jwt.encode(claims, signing_key(), algorithm="HS256"))
 
 
@@ -51,7 +52,7 @@ def authenticate(db: Session, token: str) -> User:
         )
     except jwt.InvalidTokenError:
         raise Unauthorized from None
-    user = db.get(User, claims["sub"])
+    user = db.get(User, claims["sub"], populate_existing=True)
     if user is None:
         raise Unauthorized
     return user

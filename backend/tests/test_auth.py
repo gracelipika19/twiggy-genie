@@ -33,6 +33,9 @@ def test_signup_login_profile(db, request_api):
     data = dict(credentials, city="Delhi", diet="veg", address="A")
     signup = request_api("POST", "/auth/signup", data)
     assert signup.status_code == 201
+    import jwt
+    from app.services.auth import signing_key
+    assert jwt.decode(signup.json()["token"], signing_key(), algorithms=["HS256"])["kind"] == "user"
     user = db.scalar(select(User).where(User.email == "twiggy@example.org"))
     assert user.password_hash.startswith("$argon2id$")
     assert request_api("POST", "/auth/signup", data).status_code == 409
@@ -85,6 +88,7 @@ def test_distinct_eval_users_and_isolation(request_api, db):
     assert a.id != b.id
     assert a.password_hash is None and b.password_hash is None
     claims = jwt.decode(first, signing_key(), algorithms=["HS256"])
+    assert claims["kind"] == "eval"
     assert claims["exp"] - claims["iat"] == 14 * 86400
     assert request_api("PATCH", "/profile", {"id": b.id}, first).status_code == 422
     assert request_api("PATCH", "/profile", {"address": "A"}, first).status_code == 200
@@ -124,3 +128,12 @@ def test_eval_limit(request_api, monkeypatch):
     assert response.json()["ok"] is False
     eval_limiter.check("203.0.113.1", "127.0.0.1")
     assert "203.0.113.1" in eval_limiter.history
+
+
+def test_deleted_user(request_api, db):
+    from app.services.auth import authenticate
+    data = {"city": "Pune", "diet": "veg"}
+    token = request_api("POST", "/eval/token", data).json()["token"]
+    db.delete(authenticate(db, token))
+    db.commit()
+    assert request_api("GET", "/profile", token=token).status_code == 401
