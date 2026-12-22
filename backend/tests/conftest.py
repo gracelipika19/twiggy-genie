@@ -6,8 +6,17 @@ from alembic.config import Config
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.branches import DEVELOPMENT, TEST, check_endpoints, verify_branch
+from app import database
+from app.branches import TEST, check_endpoints, verify_branch
 from app.config import Settings
+
+
+@pytest.fixture(autouse=True)
+def block_application_engine(monkeypatch):
+    def blocked():
+        raise RuntimeError("Use the isolated test session")
+
+    monkeypatch.setattr(database, "engine", blocked)
 
 
 @pytest.fixture(scope="session")

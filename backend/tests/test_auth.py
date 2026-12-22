@@ -64,3 +64,38 @@ def test_eval_contract(request_api):
     assert profile["diet"] == "eggetarian"
     assert profile["lat"] == 12.9716
     assert profile["email"] is None
+
+
+def test_distinct_eval_users_and_isolation(request_api, db):
+    import jwt
+    from app.services.auth import authenticate, signing_key
+
+    data = {"city": "Pune", "diet": "jain"}
+    first, second = [request_api("POST", "/eval/token", data).json()["token"] for _ in range(2)]
+    a, b = authenticate(db, first), authenticate(db, second)
+    assert a.id != b.id
+    assert a.password_hash is None and b.password_hash is None
+    claims = jwt.decode(first, signing_key(), algorithms=["HS256"])
+    assert claims["exp"] - claims["iat"] == 14 * 86400
+    assert request_api("PATCH", "/profile", {"id": b.id}, first).status_code == 422
+    assert request_api("PATCH", "/profile", {"address": "A"}, first).status_code == 200
+    assert request_api("GET", "/profile", token=second).json()["address"] is None
+    assert request_api("GET", "/profile", token=first).json()["address"] == "A"
+    claims["exp"] = claims["iat"] - 1
+    expired = jwt.encode(claims, signing_key(), algorithm="HS256")
+    assert request_api("GET", "/profile", token=expired).status_code == 401
+    assert request_api("GET", "/profile", token=first + "invalid").status_code == 401
+
+
+def test_rollback_after_signup(db):
+    assert db.scalar(select(User).where(User.email == "twiggy@example.org")) is None
+
+
+def test_reject_invalid_inputs(request_api):
+    data = {"city": "Delhi", "diet": "veg"}
+    for invalid in [{"budget": -1}, {"diet": "invalid"}, {"allergens": ["unknown"]}]:
+        assert request_api("POST", "/eval/token", data | invalid).status_code == 422
+    password = secrets.token_urlsafe(18)
+    response = request_api("POST", "/auth/signup", {**data, "password": password, "email": "bad"})
+    assert response.status_code == 422
+    assert password not in response.text
