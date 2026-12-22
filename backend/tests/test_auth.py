@@ -1,31 +1,11 @@
-import asyncio
 import secrets
-
-import httpx
-import pytest
 from sqlalchemy import select
 
-from app.database import get_session
-from app.main import app
+
 from app.models.tables import User
 
 
-@pytest.fixture
-def request_api(db):
-    app.dependency_overrides[get_session] = lambda: db
 
-    def send(method, path, data=None, token=None):
-        async def run():
-            transport = httpx.ASGITransport(app=app)
-            headers = {"Authorization": f"Bearer {token}"} if token else {}
-            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-                return await client.request(method, "/api" + path, json=data, headers=headers)
-        return asyncio.run(run())
-
-    try:
-        yield send
-    finally:
-        app.dependency_overrides.pop(get_session)
 
 
 def test_signup_login_profile(db, request_api):

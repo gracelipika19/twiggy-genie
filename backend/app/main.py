@@ -7,11 +7,13 @@ from app.services.errors import ServiceError
 from app.config import APP_NAME
 from app.routes.auth import router as auth_router
 from app.routes.health import router
+from app.routes.commerce import router as commerce_router
 from app.services.auth import EmailTaken, Unauthorized
 
 app = FastAPI(title=APP_NAME)
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(commerce_router)
 
 
 def error(status, code, message, headers=None):
