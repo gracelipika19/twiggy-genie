@@ -15,6 +15,7 @@ def new_id() -> str:
 
 class User(Base):
     __tablename__ = "users"
+    profile_version: Mapped[int] = mapped_column(server_default="0")
     id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
     email: Mapped[str | None] = mapped_column(unique=True)
     password_hash: Mapped[str | None]
@@ -69,6 +70,7 @@ class Dish(Base):
 
 class Cart(Base):
     __tablename__ = "carts"
+    version: Mapped[int] = mapped_column(server_default="0")
     id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
     restaurant_id: Mapped[str | None] = mapped_column(ForeignKey("restaurants.id"))

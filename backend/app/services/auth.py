@@ -104,10 +104,13 @@ def create_eval_user(db: Session, data: EvalProfile) -> Token:
 
 
 def update_profile(db: Session, user: User, patch: ProfileUpdate) -> User:
+    db.refresh(user, with_for_update=True)
     if patch.city and patch.city != user.city:
         user.lat, user.lng = CENTROIDS[patch.city]
         user.address = None
     for field, value in patch.model_dump(exclude_unset=True).items():
         setattr(user, field, value)
+    if db.is_modified(user):
+        user.profile_version += 1
     db.commit()
     return user

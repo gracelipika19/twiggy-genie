@@ -47,6 +47,15 @@ def test_signup_login_profile(db, request_api):
     assert updated["lat"] != profile["lat"]
     assert updated["address"] is None
     assert updated["default_budget"] == 500
+    db.refresh(user)
+    assert user.profile_version == 1
+    request_api("PATCH", "/profile", patch, token)
+    db.refresh(user)
+    assert user.profile_version == 1
+    for field, value in [("diet", "jain"), ("allergens", []), ("address", "B"), ("default_budget", 700)]:
+        request_api("PATCH", "/profile", {field: value}, token)
+    db.refresh(user)
+    assert user.profile_version == 5
     assert request_api("GET", "/profile").status_code == 401
     assert request_api("GET", "/profile", token="invalid").status_code == 401
     credentials["password"] = secrets.token_urlsafe(16)
