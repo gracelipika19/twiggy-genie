@@ -9,5 +9,8 @@ node_modules/
 .vercel/
 *.log
 data/*.json
+!data/restaurants.json
+!data/dishes.json
+!data/intents.json
 data/*.csv
 *.zip

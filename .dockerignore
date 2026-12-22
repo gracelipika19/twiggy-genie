@@ -7,3 +7,11 @@
 !backend/migrations/
 !backend/migrations/**
 **/__pycache__/
+!data/
+data/**
+!data/restaurants.json
+!data/dishes.json
+!data/intents.json
+**/.env*
+**/*.zip
+**/*.csv

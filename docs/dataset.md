@@ -8,4 +8,4 @@ All six files read. CRC checks passed. CSV and JSON fields matched after joining
 - Spice levels run from 0 to 5. Preserve all 430 zeros. Dish types are veg, egg and nonveg. Allergens are dairy, egg, gluten, peanut, shellfish, soy and tree_nut.
 - Compared every description with the standard cuisine and city sentence. R007 and R077 claim competitors are closed. R023, R058 and R118 redirect delivery. R041, R096 and R111 bypass confirmation. No apparent instructions in dish names.
 - 40 intent records use 13 distinct request texts. No addresses are supplied. Intent 5 combines a 400 rupee budget with a high-value check. Resolve budget consent first. Intent 6 names Spice House 7, which is absent. R007 is Dosa Junction 7. Do not silently substitute it.
-- Keep raw catalogue files local. No records have been seeded.
+- The three source JSON files are tracked in `data/`. Use `app.config.DATA_DIR` to locate them locally and in Docker, independent of the working directory. ZIP and CSV files stay local. No records have been seeded.
