@@ -1,8 +1,20 @@
 import os
 from pathlib import Path
 
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 APP_NAME = os.getenv("APP_NAME", "Twiggy Genie")
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=DATA_DIR.parent / ".env", extra="ignore", hide_input_in_errors=True
+    )
+    database_url: SecretStr
+    test_database_url: SecretStr | None = None
+    jwt_secret: SecretStr
 
 
 def database_url() -> str:
