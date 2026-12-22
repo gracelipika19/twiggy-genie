@@ -6,7 +6,7 @@ from app.routes.auth import CurrentUser, Database
 from app.schemas.auth import Allergen, City
 from pydantic import Field
 from app.schemas.auth import Input
-from app.services import catalogue, carts
+from app.services import catalogue, carts, lifecycle
 
 router = APIRouter(prefix="/api")
 
@@ -67,3 +67,13 @@ def remove(dish_id: str, db: Database, user: CurrentUser):
 @router.delete("/cart")
 def clear(db: Database, user: CurrentUser):
     return carts.clear_cart(db, user)
+
+
+@router.get("/orders/{order_id}")
+def track(order_id: str, db: Database, user: CurrentUser):
+    return lifecycle.track_order(db, user, order_id)
+
+
+@router.post("/orders/{order_id}/cancel")
+def cancel(order_id: str, db: Database, user: CurrentUser):
+    return lifecycle.cancel_order(db, user, order_id)

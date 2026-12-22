@@ -10,7 +10,9 @@ from app.routes.health import router
 from app.routes.commerce import router as commerce_router
 from app.services.auth import EmailTaken, Unauthorized
 
-app = FastAPI(title=APP_NAME)
+from app.simulator import lifespan
+
+app = FastAPI(title=APP_NAME, lifespan=lifespan)
 app.include_router(router)
 app.include_router(auth_router)
 app.include_router(commerce_router)

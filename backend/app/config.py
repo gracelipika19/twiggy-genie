@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_NAME = os.getenv("APP_NAME", "Twiggy Genie")
@@ -20,6 +20,15 @@ class Settings(BaseSettings):
 class CommerceSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=DATA_DIR.parent / ".env", extra="ignore")
     delivery_fee: int = Field(default=0, ge=0)
+    lifecycle_seconds: tuple[int, int, int, int] = (20, 40, 60, 90)
+    simulator_interval_seconds: int = Field(default=5, ge=1)
+
+    @field_validator("lifecycle_seconds")
+    @classmethod
+    def increasing(cls, values):
+        if values[0] <= 0 or any(a >= b for a, b in zip(values, values[1:])):
+            raise ValueError("Use four increasing positive elapsed times")
+        return values
 
 
 def database_url() -> str:
