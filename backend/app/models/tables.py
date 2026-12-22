@@ -93,6 +93,8 @@ class CartItem(Base):
 
 class Order(Base):
     __tablename__ = "orders"
+    eta_minutes: Mapped[int | None]
+    delivery_fee: Mapped[int] = mapped_column(server_default="0")
     id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     restaurant_id: Mapped[str] = mapped_column(ForeignKey("restaurants.id"))
@@ -104,6 +106,7 @@ class Order(Base):
 
 class OrderItem(Base):
     __tablename__ = "order_items"
+    dish_name: Mapped[str | None]
     id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), index=True)
     dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"))
@@ -114,6 +117,7 @@ class OrderItem(Base):
 
 class OrderEvent(Base):
     __tablename__ = "order_events"
+    __table_args__ = (UniqueConstraint("order_id", "status", name="uq_order_event_status"),)
     id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), index=True)
     status: Mapped[str]
