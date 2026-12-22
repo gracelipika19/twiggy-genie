@@ -30,8 +30,31 @@ Set-Location backend
 
 From backend, set DATABASE_URL to a Neon SQLAlchemy URL using postgresql+psycopg and TLS. Keep credentials outside Git. Run `../.venv/Scripts/python.exe -m alembic upgrade head --sql` for offline SQL or omit --sql to apply migrations. There are no revisions yet.
 
-## Hosting
+## Deploy
 
-Build from the root with `docker build -t twiggy-genie .` and run `docker run --rm -p 8000:8000 twiggy-genie`. Render can import render.yaml as a Blueprint. Verify GET /health after deployment.
+Import `render.yaml` as a Render Blueprint using the repository root as the Docker build context. The image includes the three JSON datasets under `/service/data`. Phase 0 starts only Uvicorn. Verify `GET /health` after deployment.
+
+To test the image locally, run `docker build -t twiggy-genie .` from the root, then `docker run --rm -p 8000:8000 twiggy-genie`.
+
+### Environment variables
+
+Set these in Render's Environment settings or in your local process environment. Keep real credentials out of Git and the image.
+
+| Variable | Purpose | Phase 0 behavior |
+| --- | --- | --- |
+| `APP_NAME` | FastAPI title shown in Swagger UI | Defaults to `Twiggy Genie` |
+| `PORT` | Uvicorn listening port in Docker | Use Render's assigned value. The image defaults to `8000` locally. |
+| `DATABASE_URL` | PostgreSQL connection for Alembic and future application queries | Required for migrations only |
+| `JWT_SECRET` | Private signing secret for future authentication | Unused until Phase 1. Leave the example blank and generate a separate random secret per environment before enabling authentication. |
+
+For [Neon PostgreSQL with SQLAlchemy and psycopg 3](https://neon.com/docs/guides/sqlalchemy), use the connection details from Neon with the following driver prefix. Preserve Neon’s TLS options and percent-encode special characters in credentials.
+
+```text
+postgresql+psycopg://USER:PASSWORD@HOST/DB?sslmode=require
+```
+
+### Phase 1 startup commands (pending)
+
+[Render reserves pre-deploy commands for paid services](https://render.com/docs/deploys#pre-deploy-command). On the free web service, the planned startup sequence is to apply Alembic migrations, seed the dataset idempotently, then start Uvicorn. Each restart must be safe to repeat. Migration and seed startup commands are pending Phase 1. Leave the pre-deploy field empty and keep the current Docker command unchanged.
 
 See [dataset audit](docs/dataset.md) and [architecture](ARCHITECTURE.md).
