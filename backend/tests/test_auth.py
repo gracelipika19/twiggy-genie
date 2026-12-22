@@ -108,3 +108,19 @@ def test_reject_invalid_inputs(request_api):
     response = request_api("POST", "/auth/signup", {**data, "password": password, "email": "bad"})
     assert response.status_code == 422
     assert password not in response.text
+
+
+def test_eval_limit(request_api, monkeypatch):
+    from app.services.limits import eval_limiter
+    from time import monotonic
+    from collections import deque
+    monkeypatch.setattr(eval_limiter, "history", {})
+    data = {"city": "Delhi", "diet": "veg"}
+    assert request_api("POST", "/eval/token", dict(data, allergens=["egg"] * 8)).status_code == 422
+    eval_limiter.history["127.0.0.1"] = deque([monotonic()] * 60)
+    response = request_api("POST", "/eval/token", data)
+    assert response.status_code == 429
+    assert response.json()["code"] == "RATE_LIMITED"
+    assert response.json()["ok"] is False
+    eval_limiter.check("203.0.113.1", "127.0.0.1")
+    assert "203.0.113.1" in eval_limiter.history

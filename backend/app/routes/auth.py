@@ -1,6 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
+
+from app.services.limits import eval_limiter
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -31,7 +33,12 @@ def login(db: Database, data: Login) -> Token:
     return auth.login(db, data)
 
 
-@router.post("/eval/token")
+def check_rate(request: Request):
+    peer = request.client.host if request.client else "unknown"
+    eval_limiter.check(request.headers.get("x-forwarded-for", ""), peer)
+
+
+@router.post("/eval/token", dependencies=[Depends(check_rate)])
 def eval_token(db: Database, data: EvalProfile) -> Token:
     return auth.create_eval_user(db, data)
 
