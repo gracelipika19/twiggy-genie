@@ -32,6 +32,12 @@ class User(Base):
     )
 
 
+class SeedState(Base):
+    __tablename__ = "seed_state"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    fingerprint: Mapped[str]
+
+
 class Restaurant(Base):
     __tablename__ = "restaurants"
     id: Mapped[str] = mapped_column(primary_key=True)
